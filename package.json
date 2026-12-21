@@ -2,6 +2,8 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test tests/"
+    "test": "node --test tests/*.test.js",
+    "companion": "node src/companion/server.js",
+    "verify": "COMPANION_PORT=63351 node scripts/verify-companion.mjs"
   }
 }

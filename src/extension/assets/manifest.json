@@ -1,11 +1,11 @@
 {
   "name": "hermes-chrome-plugin",
-  "version": "0.1.0",
-  "description": "A page companion extension that drives any website for a local Hermes agent, with a scoring + batched-action demo built on top.",
+  "version": "0.2.0",
+  "description": "A Claude-companion-style page driver for a local Hermes agent. Read elements and act on any webpage through a signed localhost companion service.",
   "author": "Amr Abdallah",
   "minimum_chrome_version": "117",
   "manifest_version": 3,
-  "permissions": ["activeTab", "storage", "scripting", "nativeMessaging"],
+  "permissions": ["activeTab", "storage", "scripting", "tabs", "nativeMessaging"],
   "background": {
     "service_worker": "bridge/background.js",
     "type": "module"

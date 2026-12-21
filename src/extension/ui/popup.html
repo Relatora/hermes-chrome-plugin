@@ -1,17 +1,120 @@
 <!doctype html>
 <html>
-  <head><meta charset="utf-8" /><title>Hermes Companion</title></head>
-  <body style="font-family:system-ui;padding:1.5rem">
-    <h1>Hermes Job-Search Companion</h1>
-    <p>Connect to <code>127.0.0.1:63334</code>.</p>
-    <div id="status">checking…</div>
+  <head>
+    <meta charset="utf-8" />
+    <title>Hermes Companion</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; padding: 0.75rem; width: 320px; color: #101014; }
+      h1 { font-size: 1rem; margin: 0 0 0.25rem; }
+      .status { font-size: 0.75rem; padding: 0.35rem 0.5rem; border: 1px solid #e2e2e6; border-radius: 8px; }
+      .status.ok { background: #e6f7ee; }
+      .status.err { background: #fdeaea; }
+      label { display: block; font-size: 0.7rem; margin: 0.5rem 0 0.15rem; }
+      select, button { width: 100%; box-sizing: border-box; font-size: 0.9rem; padding: 0.45rem; border-radius: 8px; border: 1px solid #c7c7cf; background: #fff; }
+      button.primary { background: #1c1c22; color: #fff; border: none; }
+      .row { display: flex; gap: 0.25rem; }
+      .row button { flex: 1; }
+      ul { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow: auto; }
+      li { font-size: 0.72rem; padding: 0.35rem 0.5rem; border-bottom: 1px solid #f0f0f4; cursor: pointer; }
+      li:hover { background: #f5f5f8; }
+      li.selected { background: #dde3ff; }
+      .hist { font-size: 0.7rem; max-height: 90px; overflow: auto; }
+    </style>
+  </head>
+  <body>
+    <h1>Hermes Companion</h1>
+    <div id="status" class="status">connecting…</div>
+
+    <div id="elements" class="row" style="flex-direction: column; display: none">
+      <ul id="list"></ul>
+    </div>
+
+    <label for="target">Target element</label>
+    <select id="target"><option value="">— select above —</option></select>
+
+    <label for="action">Action</label>
+    <select id="action">
+      <option>click</option><option>type</option><option>scroll</option>
+      <option>press</option><option>focus</option>
+    </select>
+
+    <div class="hist" id="hist">no history yet</div>
+
+    <button class="primary" id="go">Run action</button>
+    <button id="refresh">Refresh elements</button>
+
     <script>
-      fetch('http://127.0.0.1:63334/health', { method: 'POST' })
-        .then((r) => r.json())
-        .then((j) => (document.getElementById('status').textContent =
-          `companion ${j.status}`))
-        .catch((e) => (document.getElementById('status').textContent =
-          'companion not running'));
+      const $ = (id) => document.getElementById(id);
+      let elements = [];
+
+      async function health() {
+        try {
+          const r = await fetch('http://127.0.0.1:63334/health', { method: 'POST' });
+          const j = await r.json();
+          const box = $('status');
+          box.textContent = j.hermes === 'linked'
+            ? `companion ready · hermes linked` : `companion ready · hermes not linked`;
+          box.className = 'status ok';
+        } catch {
+          const box = $('status');
+          box.textContent = 'companion not running';
+          box.className = 'status err';
+        }
+      }
+
+      async function loadElements() {
+        try {
+          const r = await fetch('http://127.0.0.1:63334/relay', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'elements' }),
+          });
+          const j = await r.json();
+          elements = j.elements ?? [];
+          render();
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      function render() {
+        const list = $('list');
+        list.innerHTML = '';
+        elements.forEach((el, i) => {
+          const li = document.createElement('li');
+          li.textContent = `${el.id || 'anon'} ${el.tag}:${el.text || ''}`.slice(0, 60);
+          li.onclick = () => { $('target').value = el.id; };
+          if (el.id === $('target').value) li.className = 'selected';
+          list.appendChild(li);
+        });
+        $('elements').style.display = elements.length ? 'flex' : 'none';
+        $('hist').textContent = elements
+          .slice(-6)
+          .reverse()
+          .map((h) => `${h.action || h.executed || ''} #${h.target} @ ${h.ts}`)
+          .join('  ');
+      }
+
+      $('refresh').onclick = loadElements;
+      $('go').onclick = async () => {
+        const t = $('target').value;
+        if (!t) return alert('select a target element');
+        const val = $('action') === 'type' ? prompt('value') ?? '' : '';
+        try {
+          const r = await fetch('http://127.0.0.1:63334/relay', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: $('action').value, target: t, value: val }),
+          });
+          const j = await r.json();
+          alert(j.executed + ' #' + t);
+        } catch (e) {
+          alert('error: ' + e);
+        }
+      };
+
+      await health();
+      await loadElements();
     </script>
   </body>
 </html>

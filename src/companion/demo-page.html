@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Hermes Companion demo page</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body { font-family: system-ui, sans-serif; margin: 0; padding: 2rem; max-width: 720px; }
+      h1 { font-size: 1.5rem; }
+      .card { border: 1px solid #e2e2e6; border-radius: 12px; padding: 1rem; margin: 1rem 0; background: #fafafa; }
+      button { font-size: 1rem; padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid #c7c7cf; background: #fff; cursor: pointer; }
+      button:hover { background: #f0f0f4; }
+      input, textarea { font-size: 1rem; padding: 0.5rem; border-radius: 8px; border: 1px solid #c7c7cf; width: 100%; box-sizing: border-box; }
+      nav a { margin-right: 1rem; font-size: 1rem; }
+      .counter { font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <h1>Hermes Companion demo page</h1>
+    <p>Load the extension and open this page. Use the popup to read elements and act on them.</p>
+
+    <nav>
+      <a href="#intro">Intro</a>
+      <a href="#actions">Actions</a>
+      <a href="#form">Form</a>
+    </nav>
+
+    <section class="card" id="intro">
+      <h2>Intro</h2>
+      <p>This is a real webpage the companion can drive. Each element below has an id and text.</p>
+      <button id="hello" type="button">Hello</button>
+      <button id="world" type="button">World</button>
+    </section>
+
+    <section class="card" id="actions">
+      <h2>Actions</h2>
+      <p>Click counter is <span class="counter" id="counter">0</span>.</p>
+      <button id="increment" type="button">Increment</button>
+    </section>
+
+    <section class="card" id="form">
+      <h2>Form</h2>
+      <input id="name" type="text" placeholder="Your name" />
+      <textarea id="note" rows="3" placeholder="A note"></textarea>
+      <button id="submit" type="button">Submit</button>
+    </section>
+
+    <script>
+      const counter = document.getElementById('counter');
+      let n = 0;
+      document.getElementById('increment').addEventListener('click', () => {
+        n += 1;
+        counter.textContent = n;
+      });
+      document.getElementById('hello').addEventListener('click', () => alert('hello clicked'));
+      document.getElementById('world').addEventListener('click', () => alert('world clicked'));
+      document.getElementById('submit').addEventListener('click', () => {
+        const name = document.getElementById('name').value;
+        alert(`submitted by ${name}`);
+      });
+    </script>
+  </body>
+</html>
