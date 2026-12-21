@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+  <head><meta charset="utf-8" /><title>Hermes Companion</title></head>
+  <body style="font-family:system-ui;padding:1.5rem">
+    <h1>Hermes Job-Search Companion</h1>
+    <p>Connect to <code>127.0.0.1:63334</code>.</p>
+    <div id="status">checking…</div>
+    <script>
+      fetch('http://127.0.0.1:63334/health', { method: 'POST' })
+        .then((r) => r.json())
+        .then((j) => (document.getElementById('status').textContent =
+          `companion ${j.status}`))
+        .catch((e) => (document.getElementById('status').textContent =
+          'companion not running'));
+    </script>
+  </body>
+</html>
